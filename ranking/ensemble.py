@@ -39,13 +39,17 @@ class RankingEnsemble:
             model.load_model(str(directory / filename))
         return cls(*models)
 
-    def predict(self, candidates: pd.DataFrame, *, threads: int = 1) -> pd.DataFrame:
+    def component_ranks(self, candidates: pd.DataFrame, *, threads: int = 1) -> pd.DataFrame:
         features = build_ranker_features(candidates)
         output = candidates[KEY_COLUMNS].copy()
         scores = [score_candidates(self.classifier, features, threads=threads)]
         scores.extend(model.predict(features, thread_count=threads) for model in self.rankers)
-        total_rank = 0
-        for prediction in scores:
-            output["score"] = prediction
-            total_rank = total_rank + rank_within_search(output, "score")
-        return output.assign(score=-total_rank)
+        ranks = {
+            name: rank_within_search(output.assign(score=prediction), "score")
+            for name, prediction in zip(("classifier", "yetirank", "softmax"), scores)
+        }
+        return pd.DataFrame(ranks, index=candidates.index)
+
+    def predict(self, candidates: pd.DataFrame, *, threads: int = 1) -> pd.DataFrame:
+        ranks = self.component_ranks(candidates, threads=threads)
+        return candidates[KEY_COLUMNS].assign(score=-ranks.sum(axis=1))
