@@ -1,0 +1,51 @@
+"""Обучение, сериализация и пакетный скоринг финальной смеси."""
+from pathlib import Path
+
+import pandas as pd
+from catboost import CatBoostClassifier, CatBoostRanker
+
+from .baseline import fit_baseline, score_candidates
+from .data import KEY_COLUMNS
+from .metrics import normalized_relevance, rank_within_search
+from .ranker import RANKER_LOSS, build_ranker_features, fit_ranker
+
+MODEL_FILES = ("classifier.cbm", "yetirank.cbm", "softmax.cbm")
+
+
+class RankingEnsemble:
+    def __init__(self, classifier, yetirank, softmax):
+        self.classifier = classifier
+        self.rankers = (yetirank, softmax)
+
+    @classmethod
+    def fit(cls, train: pd.DataFrame, *, threads: int):
+        features = build_ranker_features(train)
+        classifier = fit_baseline(features, train.target, iterations=150, threads=threads)
+        yetirank = fit_ranker(features, train.target, train.search_id,
+                              iterations=100, threads=threads, loss_function=RANKER_LOSS)
+        softmax = fit_ranker(features, normalized_relevance(train), train.search_id,
+                             iterations=100, threads=threads, loss_function="QuerySoftMax")
+        return cls(classifier, yetirank, softmax)
+
+    def save(self, directory: Path) -> None:
+        directory.mkdir(parents=True, exist_ok=True)
+        for model, filename in zip((self.classifier, *self.rankers), MODEL_FILES):
+            model.save_model(str(directory / filename))
+
+    @classmethod
+    def load(cls, directory: Path):
+        models = (CatBoostClassifier(), CatBoostRanker(), CatBoostRanker())
+        for model, filename in zip(models, MODEL_FILES):
+            model.load_model(str(directory / filename))
+        return cls(*models)
+
+    def predict(self, candidates: pd.DataFrame, *, threads: int = 1) -> pd.DataFrame:
+        features = build_ranker_features(candidates)
+        output = candidates[KEY_COLUMNS].copy()
+        scores = [score_candidates(self.classifier, features, threads=threads)]
+        scores.extend(model.predict(features, thread_count=threads) for model in self.rankers)
+        total_rank = 0
+        for prediction in scores:
+            output["score"] = prediction
+            total_rank = total_rank + rank_within_search(output, "score")
+        return output.assign(score=-total_rank)

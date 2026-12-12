@@ -1,0 +1,13 @@
+/data/
+/artifacts/
+/.local-archive/
+/submission.csv
+/submission-top10.txt
+*.cbm
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.venv/
+.env
+.DS_Store
