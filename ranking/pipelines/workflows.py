@@ -3,10 +3,10 @@ from pathlib import Path
 
 import pandas as pd
 
-from .data import load_candidates, load_sample_keys
-from .ensemble import RankingEnsemble
-from .metrics import ndcg_at_k_by_search
-from .submission import align_predictions, pack_submission
+from ranking.data.dataset import load_candidates, load_sample_keys
+from ranking.models.ensemble import RankingEnsemble
+from ranking.evaluation.metrics import ndcg_at_k_by_search
+from ranking.pipelines.submission import align_predictions, pack_submission
 
 
 TEMPORAL_SPLITS = (

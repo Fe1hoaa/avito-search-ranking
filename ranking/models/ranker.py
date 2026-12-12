@@ -1,19 +1,13 @@
-"""Обучение CatBoostRanker и сравнение с классификатором на тех же признаках."""
+"""Обучение CatBoostRanker и сравнение с классификатором на табличных и текстовых признаках."""
 
 from catboost import CatBoostRanker, Pool
 import numpy as np
 import pandas as pd
 
-from .features import CATEGORICAL_FEATURES, build_baseline_features
-from .text_features import build_text_features
-from .trigrams import build_trigram_features
+from ranking.features.tabular import CATEGORICAL_FEATURES
 
 
 RANKER_LOSS = "YetiRank:mode=NDCG;top=10;dcg_type=Base;dcg_denominator=LogPosition;permutations=3"
-
-
-def build_ranker_features(frame: pd.DataFrame) -> pd.DataFrame:
-    return pd.concat([build_baseline_features(frame), build_text_features(frame), build_trigram_features(frame)], axis=1)
 
 
 def fit_ranker(

@@ -4,7 +4,7 @@ from catboost import CatBoostClassifier
 import numpy as np
 import pandas as pd
 
-from .features import CATEGORICAL_FEATURES
+from ranking.features.tabular import CATEGORICAL_FEATURES
 
 
 def fit_baseline(

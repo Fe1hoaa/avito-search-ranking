@@ -1,0 +1,16 @@
+{
+  "objective": "multi:softprob",
+  "num_class": 3,
+  "tree_method": "hist",
+  "max_bin": 128,
+  "subsample": 0.9,
+  "seed": 42,
+  "max_depth": 7,
+  "eta": 0.04508526313702097,
+  "min_child_weight": 12.5395459827982,
+  "colsample_bytree": 0.8165891031516043,
+  "reg_lambda": 14.302790703526862,
+  "nthread": 6,
+  "best_trees": 175,
+  "trial": 3
+}

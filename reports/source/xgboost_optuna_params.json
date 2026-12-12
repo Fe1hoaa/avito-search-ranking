@@ -1,0 +1,18 @@
+{
+  "objective": "rank:ndcg",
+  "ndcg_exp_gain": false,
+  "lambdarank_pair_method": "topk",
+  "lambdarank_num_pair_per_sample": 12,
+  "tree_method": "hist",
+  "max_bin": 128,
+  "subsample": 0.9,
+  "seed": 42,
+  "max_depth": 4,
+  "eta": 0.042403714559527496,
+  "min_child_weight": 19.84248725413748,
+  "colsample_bytree": 0.8129077014809535,
+  "reg_lambda": 8.79686590079276,
+  "nthread": 6,
+  "best_trees": 200,
+  "trial": 5
+}

@@ -4,10 +4,11 @@ from pathlib import Path
 import pandas as pd
 from catboost import CatBoostClassifier, CatBoostRanker
 
-from .baseline import fit_baseline, score_candidates
-from .data import KEY_COLUMNS
-from .metrics import normalized_relevance, rank_within_search
-from .ranker import RANKER_LOSS, build_ranker_features, fit_ranker
+from ranking.models.classifier import fit_baseline, score_candidates
+from ranking.data.dataset import KEY_COLUMNS
+from ranking.evaluation.metrics import normalized_relevance, rank_within_search
+from ranking.features.pipeline import build_features
+from ranking.models.ranker import RANKER_LOSS, fit_ranker
 
 MODEL_FILES = ("classifier.cbm", "yetirank.cbm", "softmax.cbm")
 
@@ -19,7 +20,7 @@ class RankingEnsemble:
 
     @classmethod
     def fit(cls, train: pd.DataFrame, *, threads: int):
-        features = build_ranker_features(train)
+        features = build_features(train)
         classifier = fit_baseline(features, train.target, iterations=150, threads=threads)
         yetirank = fit_ranker(features, train.target, train.search_id,
                               iterations=100, threads=threads, loss_function=RANKER_LOSS)
@@ -40,7 +41,7 @@ class RankingEnsemble:
         return cls(*models)
 
     def component_ranks(self, candidates: pd.DataFrame, *, threads: int = 1) -> pd.DataFrame:
-        features = build_ranker_features(candidates)
+        features = build_features(candidates)
         output = candidates[KEY_COLUMNS].copy()
         scores = [score_candidates(self.classifier, features, threads=threads)]
         scores.extend(model.predict(features, thread_count=threads) for model in self.rankers)

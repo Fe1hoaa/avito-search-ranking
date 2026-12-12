@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from .ensemble import RankingEnsemble
+from ranking.models.ensemble import RankingEnsemble
 
 
 class SearchRanker:

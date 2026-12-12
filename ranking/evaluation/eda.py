@@ -2,7 +2,7 @@
 
 import pandas as pd
 
-from .data import KEY_COLUMNS
+from ranking.data.dataset import KEY_COLUMNS
 
 
 NUMERIC_PROFILE_COLUMNS = [

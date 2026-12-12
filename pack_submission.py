@@ -1,5 +1,5 @@
 """Точка входа упаковщика сабмита."""
-from ranking.submission import main
+from ranking.pipelines.submission import main
 
 
 if __name__ == "__main__":

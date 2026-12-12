@@ -5,7 +5,7 @@ from functools import lru_cache
 import numpy as np
 import pandas as pd
 
-from .text_features import TOKEN_PATTERN
+from ranking.features.lexical import TOKEN_PATTERN
 
 
 @lru_cache(maxsize=16384)

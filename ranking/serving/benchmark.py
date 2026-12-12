@@ -5,8 +5,8 @@ from time import perf_counter
 import numpy as np
 import pandas as pd
 
-from .data import load_candidates
-from .serving import SearchRanker
+from ranking.data.dataset import load_candidates
+from ranking.serving.predictor import SearchRanker
 
 
 def measure_latency(
